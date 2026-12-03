@@ -13,11 +13,16 @@ export class CreatePaymentsDto{
     @IsDateString()
     paymentDate: Date;
 
+    @IsInt()
+    customerId: number;
 
     @IsEnum(PaymentStatus)
     paymentStatus: PaymentStatus;
 
 
+    @IsInt()
+    quotationId: number;
+    
     @IsInt()
     @IsNotEmpty()
     jobId: number;

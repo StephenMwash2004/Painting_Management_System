@@ -9,11 +9,11 @@ export class AuthController {
 
     @Post('signUp')
     signUp(@Body() data:RegisterDto){
-        return this.authService.signUp()
+        return this.authService.signUp(data)
     }
 
     @Post('signIn')
     signIn(@Body() data:RegisterDto){
-        return this.authService.signIn()
+        return this.authService.signIn(data)
     }
 }
