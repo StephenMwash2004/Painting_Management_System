@@ -1,0 +1,181 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  
+}
+
+enum Role{
+  ADMIN
+  PAINTER
+  CUSTOMER
+}
+
+enum PaintingType{
+  INTERIOR
+  EXTERIOR
+}
+
+enum Status{
+  PENDING
+  APPROVED
+  DECLINED
+
+}
+
+enum PaymentMethod{
+  MPESA
+  PAYPAL
+  BANK
+}
+
+enum PaymentStatus{
+  PENDING
+  PAID
+  FAILED
+}
+
+enum AssignmentStatus{
+ ACTIVE
+ COMPLETED
+ CANCELLED
+}
+
+model User{
+  id Int @id @default(autoincrement())
+  name String
+  email String @unique
+  password String
+  role Role @default(CUSTOMER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  admin Admin?
+  customer Customer?
+  painter Painter?
+}
+
+model Admin{
+  adminId Int @id @default(autoincrement())
+  fullName String
+  phone String @unique
+
+  userId Int @unique//Foreign Key
+  user User @relation(fields: [userId], references: [id])
+}
+
+model Customer{
+  customerId Int @id @default(autoincrement())
+  fullName String
+  phone String @unique
+  address String
+
+  userId Int @unique //Foreign Key
+  user User @relation(fields: [userId],references: [id])
+
+  paintingJobs PaintingJob[]
+}
+
+model Painter{
+  painterID Int @id @default(autoincrement())
+  fullName String
+  phone String @unique
+  specialization String
+  experienceYears Int
+
+  userId Int @unique//Foreign Key
+  user User @relation(fields: [userId],references: [id])
+
+  assignments JobAssignment[]
+}
+
+model PaintingJob{
+  jobID Int @id @default(autoincrement())
+  propertyAddress String
+  propertyType String
+  paintingType PaintingType
+  estimatedCost Decimal @db.Decimal(10,2)
+  cost Decimal @db.Decimal(10,2)
+  description String
+  startDate DateTime
+  endDate DateTime
+  status Status @default(PENDING)
+
+  customerId Int //Foreign Key
+  customer Customer @relation(fields: [customerId], references: [customerId])
+
+  payments Payment[]
+
+  jobMaterials JobMaterial[]
+
+  quotations Quotation?
+
+  jobAssignments JobAssignment[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Payment{
+  paymentId Int @id @default(autoincrement())
+  amount Decimal @db.Decimal(10,2)
+  paymentMethod PaymentMethod
+  paymentDate DateTime
+  paymentStatus PaymentStatus @default(PENDING)
+
+  jobId Int //Foreign Key
+  job PaintingJob @relation(fields: [jobId], references: [jobID ])
+}
+model JobAssignment{
+  assignmentId Int @id @default(autoincrement())
+  assignedDate DateTime @default(now())
+  assignmentStatus AssignmentStatus @default(ACTIVE)
+
+  jobId Int //Foreign Key
+  painterId Int //Foreign Key
+  job PaintingJob @relation(fields: [jobId], references: [jobID])
+  painter Painter @relation(fields: [painterId], references: [painterID])
+
+}
+
+model Material{
+  materialID Int @id @default(autoincrement())
+  materialName String
+  brand String
+  quantity Decimal @db.Decimal(10,2)
+  unitPrice Decimal @db.Decimal(10,2)
+  unit String
+
+  jobMaterials JobMaterial[]
+}
+
+model JobMaterial{
+  jobMaterialId Int @id @default(autoincrement())
+  quantityUsed Decimal @db.Decimal(10,2)
+
+  jobId Int //Foreign Key
+  materialId Int //Foreign Key
+  job PaintingJob @relation(fields: [jobId], references: [jobID])
+  material Material @relation(fields: [materialId],references: [materialID])
+
+   @@unique([jobId, materialId])
+}
+
+model Quotation{
+  quotationId Int @id @default(autoincrement())
+  quotationDate DateTime
+  laborCost Decimal @db.Decimal(10,2)
+  materialCost Decimal @db.Decimal(10,2)
+  totalAmount Decimal @db.Decimal(10,2)
+
+  jobId Int @unique//Foreign Key
+  job PaintingJob @relation(fields: [jobId], references: [jobID])
+}
