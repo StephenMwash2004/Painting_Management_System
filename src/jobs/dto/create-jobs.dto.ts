@@ -1,6 +1,6 @@
 import { IsDateString, IsEnum, IsNotEmpty, IsNumber, IsString } from "class-validator";
-import { PaintingType } from "../../../generated/prisma/enums.js";
-import { Status } from "../../../generated/prisma/enums.js";
+import { PaintingType } from "../../generated/prisma/enums.js";
+import { Status } from "../../generated/prisma/enums.js";
 export class CreateJobsDto{
     @IsString()
     @IsNotEmpty()
