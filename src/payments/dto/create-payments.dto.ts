@@ -1,6 +1,6 @@
 import { IsDateString, IsEnum, IsInt, IsNotEmpty, IsNumber, Min } from "class-validator";
-import { PaymentMethod } from "../types/paymentMethod.enum.js";
-import { PaymentStatus } from "../types/paymentStatus.enum.js";
+import {PaymentMethod} from "../../generated/prisma/enums.js"
+import { PaymentStatus } from "../../generated/prisma/enums.js";
 export class CreatePaymentsDto{
     @IsNumber()
     @Min(0)
