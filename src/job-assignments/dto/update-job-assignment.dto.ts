@@ -4,7 +4,7 @@ import {
   IsOptional,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { AssignmentStatus } from '../../../generated/prisma/enums.js';
+import { AssignmentStatus } from '../../generated/prisma/enums.js';
 
 export class UpdateJobAssignmentDto {
 
