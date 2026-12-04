@@ -13,6 +13,7 @@ import { PrismaModule } from './prisma/prisma.module.js';
 import { QuaotationsModule } from './quaotations/quaotations.module.js';
 import { AdminModule } from './admin/admin.module.js';
 import { JobAssignmentsModule } from './job-assignments/job-assignments.module.js';
+import { ConfigModule } from '@nestjs/config';
 
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
@@ -38,6 +39,9 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     QuaotationsModule,
     AdminModule,
     JobAssignmentsModule,
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
   ],
   controllers: [QuaotationsController],
   providers: [QuaotationsService],
