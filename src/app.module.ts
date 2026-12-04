@@ -9,7 +9,6 @@ import { QuaotationsController } from './quaotations/quaotations.controller.js';
 import { QuaotationsService } from './quaotations/quaotations.service.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { MaterialsModule } from './materials/materials.module.js';
-import { InventoryModule } from './inventory/inventory.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { QuaotationsModule } from './quaotations/quaotations.module.js';
 import { AdminModule } from './admin/admin.module.js';
@@ -35,7 +34,6 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     JobsModule,
     PaymentsModule,
     MaterialsModule,
-    InventoryModule,
     PrismaModule,
     QuaotationsModule,
     AdminModule,

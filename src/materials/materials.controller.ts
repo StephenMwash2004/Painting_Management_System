@@ -1,7 +1,10 @@
-import { Controller, Get, Post, Put, Delete, Param, Body, ParseIntPipe} from '@nestjs/common';
+import { Controller, Get, Post, Put, Delete, Param, Body, ParseIntPipe, UseGuards} from '@nestjs/common';
 import { MaterialsService } from './materials.service.js';
 import { CreateMaterialsDto } from './dto/create-materials.dto.js';
 import { UpdateMaterialDto } from './dto/update-materials.dto.js';
+import { Roles } from '../auth/decorators/roles.decorator.js';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
+import { RolesGuard } from '../auth/guards/roles.guard.js';
 
 @Controller('materials')
 export class MaterialsController {
@@ -14,6 +17,8 @@ export class MaterialsController {
     findOne(@Param('id', ParseIntPipe) id:number){
         return this. materialsService.findOne(id);
     }
+    @UseGuards(JwtAuthGuard, RolesGuard)
+    @Roles('ADMIN')
     @Post()
     createQuotations(@Body() data:CreateMaterialsDto){
         return this. materialsService.create(data);
