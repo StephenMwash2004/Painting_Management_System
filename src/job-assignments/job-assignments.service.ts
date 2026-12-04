@@ -1,7 +1,7 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateJobAssignmentDto } from './dto/create-job-assignment.dto.js';
-import { AssignmentStatus } from '../../generated/prisma/enums.js';
+import { AssignmentStatus } from '../generated/prisma/enums.js';
 import { UpdateJobAssignmentDto } from './dto/update-job-assignment.dto.js';
 
 @Injectable()
