@@ -4,171 +4,164 @@ import { CreateJobsDto } from './dto/create-jobs.dto.js';
 import { UpdateJobsDto } from './dto/update-jobs.dto.js';
 import { Status } from '../generated/prisma/enums.js';
 
-
 @Injectable()
 export class JobsService {
-    constructor(private readonly prisma:PrismaService){}
-    // Create Job
-    async create(data: CreateJobsDto) {
-        
-        // Check if customer exists
-        const customer = await this.prisma.customer.findUnique({
-            where: {
-                customerId: data.customerId,
-            },
-        });
+  constructor(private readonly prisma: PrismaService) {}
 
-        if (!customer) {
-            throw new NotFoundException(`Customer with ID ${data.customerId} not found`);
-        }
+  // Create Job
+  async create(data: CreateJobsDto) {
+    const customer = await this.prisma.customer.findUnique({
+      where: {
+        customerId: data.customerId,
+      },
+    });
 
-        return this.prisma.paintingJob.create({
-        data: {
-            propertyAddress: data.propertyAddress,
-            propertyType: data.propertyType,
-            paintingType:data.paintingType,
-            estimatedCost: data.estimatedCost,
-            cost: data.cost,
-            description: data.description,
-            startDate: data.startDate,
-            endDate: data.endDate,
-            status:Status.PENDING,
-
-            customer: {
-            connect: {
-                customerId: data.customerId,
-            },
-            },
-        },
-
-        include: {
-            customer: true,
-        },
-        });
+    if (!customer) {
+      throw new NotFoundException(`Customer with ID ${data.customerId} not found`);
     }
 
-    
-        // Get all jobs
-        async findAll(user?: { userId?: number; id?: number; sub?: number; role?: string }) {
-            const userId = user?.userId ?? user?.id ?? user?.sub;
-
-            return this.prisma.paintingJob.findMany({
-                where: user?.role === 'CUSTOMER'
-                    ? {
-                        customer: {
-                            userId,
-                        },
-                    }
-                    : undefined,
-                include: {
-                    customer: true,
-                    quotations: true,
-                    payments: true,
-                    jobMaterials: {
-                        include: {
-                            material: true,
-                        },
-                    },
-                    jobAssignments: {
-                        include: {
-                            painter: true,
-                        },
-                    },
-                },
-                orderBy: {
-                    createdAt: 'desc',
-                },
-            });
-        }
-
-    // Get one job
-    async findOne(id: number) {
-        const job = await this.prisma.paintingJob.findUnique({
-        where: {
-            jobID: id,
-        },
-
-        include: {
-            customer: true,
-            quotations: true,
-            payments: true,
-            jobMaterials: {
-            include: {
-                material: true,
-            },
-            },
-            jobAssignments: {
-            include: {
-                painter: true,
-            },
-            },
-        },
-        });
-
-        if (!job) {
-            throw new NotFoundException(`Painting Job with ID ${id} not found`);
-        }
-
-        return job;
-    }
-
-    // Update Job
-    async update(id: number, data: UpdateJobsDto) {
-        await this.findOne(id);
-
-        if (data.customerId) {
-        const customer = await this.prisma.customer.findUnique({
-            where: {
+    return this.prisma.paintingJob.create({
+      data: {
+        propertyAddress: data.propertyAddress,
+        propertyType: data.propertyType,
+        paintingType: data.paintingType,
+        estimatedCost: data.estimatedCost,
+        cost: data.cost,
+        description: data.description,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        status: Status.PENDING,
+        customer: {
+          connect: {
             customerId: data.customerId,
-            },
-        });
-
-        if (!customer) {
-            throw new NotFoundException(
-            `Customer with ID ${data.customerId} not found`,
-            );
-        }
-        }
-
-        return this.prisma.paintingJob.update({
-        where: {
-            jobID: id,
+          },
         },
+      },
+      include: {
+        customer: true,
+      },
+    });
+  }
 
-        data: {
-            propertyAddress: data.propertyAddress,
-            propertyType: data.propertyType,
-            paintingType: data.paintingType,
-            estimatedCost: data.estimatedCost,
-            cost: data.cost,
-            description: data.description,
-            startDate: data.startDate,
-            endDate: data.endDate,
-            status: data.status,
+  // Get all jobs
+  async findAll(user?: { userId?: number | string; id?: number | string; sub?: number | string; role?: string }) {
+    const rawUserId = user?.userId ?? user?.id ?? user?.sub;
+    const userId = rawUserId !== undefined ? Number(rawUserId) : undefined;
 
-            ...(data.customerId && {
-            customer: {
-                connect: {
-                customerId: data.customerId,
-                },
-            },
-            }),
+    return this.prisma.paintingJob.findMany({
+      where:
+        user?.role === 'CUSTOMER'
+          ? {
+              customer: {
+                userId,
+              },
+            }
+          : undefined,
+      include: {
+        customer: true,
+        quotations: true,
+        payments: true,
+        jobMaterials: {
+          include: {
+            material: true,
+          },
         },
-
-        include: {
-            customer: true,
+        jobAssignments: {
+          include: {
+            painter: true,
+          },
         },
-        });
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+    });
+  }
+
+  // Get one job
+  async findOne(id: number) {
+    const job = await this.prisma.paintingJob.findUnique({
+      where: {
+        jobID: id,
+      },
+      include: {
+        customer: true,
+        quotations: true,
+        payments: true,
+        jobMaterials: {
+          include: {
+            material: true,
+          },
+        },
+        jobAssignments: {
+          include: {
+            painter: true,
+          },
+        },
+      },
+    });
+
+    if (!job) {
+      throw new NotFoundException(`Painting Job with ID ${id} not found`);
     }
 
-    // Delete Job
-    async remove(id: number) {
-        await this.findOne(id);
+    return job;
+  }
 
-        return this.prisma.paintingJob.delete({
+  // Update Job
+  async update(id: number, data: UpdateJobsDto) {
+    await this.findOne(id);
+
+    if (data.customerId) {
+      const customer = await this.prisma.customer.findUnique({
         where: {
-            jobID: id,
+          customerId: data.customerId,
         },
-        });
+      });
+
+      if (!customer) {
+        throw new NotFoundException(
+          `Customer with ID ${data.customerId} not found`,
+        );
+      }
     }
+
+    return this.prisma.paintingJob.update({
+      where: {
+        jobID: id,
+      },
+      data: {
+        propertyAddress: data.propertyAddress,
+        propertyType: data.propertyType,
+        paintingType: data.paintingType,
+        estimatedCost: data.estimatedCost,
+        cost: data.cost,
+        description: data.description,
+        startDate: data.startDate,
+        endDate: data.endDate,
+        status: data.status,
+        ...(data.customerId && {
+          customer: {
+            connect: {
+              customerId: data.customerId,
+            },
+          },
+        }),
+      },
+      include: {
+        customer: true,
+      },
+    });
+  }
+
+  // Delete Job
+  async remove(id: number) {
+    await this.findOne(id);
+
+    return this.prisma.paintingJob.delete({
+      where: {
+        jobID: id,
+      },
+    });
+  }
 }
