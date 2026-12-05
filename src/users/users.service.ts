@@ -2,42 +2,56 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import { PrismaService } from '../prisma/prisma.service.js';
 import { CreateUsersDto } from './dto/create-user.dto.js';
 import { UpdateUsersDto } from './dto/update-user.dto.js';
+import { Role } from '../generated/prisma/browser.js';
 
 
 @Injectable()
 export class UsersService {
     constructor(private readonly prisma:PrismaService){}
 
-    // Create User
     async create(data: CreateUsersDto) {
-        //Check if User Exists
-        const existingUser =await this.prisma.user.findUnique({
-            where: {
-                email: data.email,
-            },
+    const existingUser = await this.prisma.user.findUnique({
+        where: { email: data.email },
+    });
+
+    if (existingUser) {
+        throw new ConflictException('Email already exists');
+    }
+
+    if (data.role === Role.ADMIN && data.phone) {
+        const phoneExists = await this.prisma.admin.findUnique({
+        where: { phone: data.phone },
         });
-
-
-        if (existingUser) {
-            throw new ConflictException('Email already exists');
+        if (phoneExists) {
+        throw new ConflictException('Phone number already exists');
         }
+    }
 
-        return this.prisma.user.create({
-            data: {
-                name: data.name,
-                email: data.email,
-                password: data.password,
-                role: data.role,
+    return this.prisma.user.create({
+        data: {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+        role: data.role,
+        ...(data.role === Role.ADMIN &&
+            data.phone && {
+            admin: {
+                create: {
+                fullName: data.name,
+                phone: data.phone,
+                },
             },
-
-            select: {
-                id: true,
-                name: true,
-                email: true,
-                role: true,
-                createdAt: true,
-            },
-        });
+            }),
+        },
+        select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        admin: true,
+        createdAt: true,
+        },
+    });
     }
 
 
