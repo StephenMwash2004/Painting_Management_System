@@ -43,20 +43,38 @@ export class JobsService {
     });
   }
 
-  // Get all jobs
-  async findAll(user?: { userId?: number | string; id?: number | string; sub?: number | string; role?: string }) {
+   // Get all jobs
+  async findAll(user?: {
+    userId?: number | string;
+    id?: number | string;
+    sub?: number | string;
+    role?: string;
+  }) {
     const rawUserId = user?.userId ?? user?.id ?? user?.sub;
     const userId = rawUserId !== undefined ? Number(rawUserId) : undefined;
 
+    let where: any = undefined;
+
+    if (user?.role === 'CUSTOMER') {
+      where = {
+        customer: {
+          userId,
+        },
+      };
+    } else if (user?.role === 'PAINTER') {
+      where = {
+        jobAssignments: {
+          some: {
+            painter: {
+              userId,
+            },
+          },
+        },
+      };
+    }
+
     return this.prisma.paintingJob.findMany({
-      where:
-        user?.role === 'CUSTOMER'
-          ? {
-              customer: {
-                userId,
-              },
-            }
-          : undefined,
+      where,
       include: {
         customer: true,
         quotations: true,
@@ -77,6 +95,7 @@ export class JobsService {
       },
     });
   }
+
 
   // Get one job
   async findOne(id: number) {

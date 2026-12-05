@@ -23,7 +23,7 @@ export class JobsController {
   constructor(private readonly jobsService: JobsService) {}
 
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('ADMIN', 'CUSTOMER')
+  @Roles('ADMIN', 'CUSTOMER','PAINTER')
   @Get()
   findAll(@Request() req: ExpressRequest) {
     return this.jobsService.findAll(req.user as any);
