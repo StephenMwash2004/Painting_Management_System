@@ -15,7 +15,8 @@ async function bootstrap() {
   app.enableCors({
     origin: [
       'http://localhost:5173',
-      'https://your-react-app.vercel.app',
+      'http://localhost:3000',
+      'https://painting-frontend-rho.vercel.app/',
     ],
     credentials: true,
   });
