@@ -4,8 +4,8 @@ import { UsersModule } from './users/users.module.js';
 import { CustomersModule } from './customers/customers.module.js';
 import { PaintersModule } from './painters/painters.module.js';
 import { JobsModule } from './jobs/jobs.module.js';
-import { QuaotationsController } from './quaotations/quaotations.controller.js';
-import { QuaotationsService } from './quaotations/quaotations.service.js';
+// import { QuaotationsController } from './quaotations/quaotations.controller.js';
+// import { QuaotationsService } from './quaotations/quaotations.service.js';
 import { PaymentsModule } from './payments/payments.module.js';
 import { MaterialsModule } from './materials/materials.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
@@ -37,8 +37,8 @@ import { ConfigModule } from '@nestjs/config';
       isGlobal: true,
     }),
   ],
-  controllers: [QuaotationsController],
-  providers: [QuaotationsService],
+  // controllers: [QuaotationsController],
+  // providers: [QuaotationsService],
   
 })
 export class AppModule {}
