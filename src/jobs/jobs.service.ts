@@ -32,7 +32,7 @@ export class JobsService {
             description: data.description,
             startDate: data.startDate,
             endDate: data.endDate,
-            Status:Status.PENDING,
+            status:Status.PENDING,
 
             customer: {
             connect: {
@@ -144,7 +144,7 @@ export class JobsService {
             description: data.description,
             startDate: data.startDate,
             endDate: data.endDate,
-            Status: data.status,
+            status: data.status,
 
             ...(data.customerId && {
             customer: {
