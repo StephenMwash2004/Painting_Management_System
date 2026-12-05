@@ -5,55 +5,61 @@ import { UpdateCustomerDto } from './dto/update-customer.dto.js';
 
 @Injectable()
 export class CustomersService {
-    constructor(private readonly prisma:PrismaService){}
-   async findAll(){
-        const admin=await this.prisma.customer.findMany()
-        return admin;
-    }
-    async findOne(customerId:number){
-        const existingAdmin=await this.prisma.customer.findUnique({
-            where:{customerId}
-        });
-        return existingAdmin;
-    }
-    async create(data:CreateCustomerDto){
-        const existingAdmin=await this.prisma.customer.findFirst({
-            where:{fullName:data.fullName}
-        });
-        if(existingAdmin){
-            throw new ConflictException('The Admin exists');
-        }
-        return this.prisma.admin.create({
-            data:{
-                fullName:data.fullName,
-                phone:data.phone,
-                address:data.address,
-                userId:data.userId,
-            }
-        });
-    }
-    async update(customerId:number, data:UpdateCustomerDto){
-        const existingAdmin=await this.prisma.customer.findUnique({
-            where:{customerId}
-        });
-        if(!existingAdmin){
-            throw new NotFoundException('The admin does not exists')
-        }
-        return this.prisma.customer.update({
-            where:{customerId},
-            data,
-        })
-    }
+  constructor(private readonly prisma: PrismaService) {}
 
-    async remove(customerId:number){
-        const existingAdmin=await this.prisma.customer.findUnique({
-            where:{customerId}
-        });
-        if(!existingAdmin){
-            throw new NotFoundException('The admin does not exists')
-        }
-        return this.prisma.customer.delete({
-            where:{customerId}
-        })
+  async findAll() {
+    return this.prisma.customer.findMany();
+  }
+
+  async findOne(customerId: number) {
+    const existingCustomer = await this.prisma.customer.findUnique({
+      where: { customerId },
+    });
+    if (!existingCustomer) {
+      throw new NotFoundException('The customer does not exist');
     }
+    return existingCustomer;
+  }
+
+  async create(data: CreateCustomerDto) {
+    const existingCustomer = await this.prisma.customer.findFirst({
+      where: { fullName: data.fullName },
+    });
+    if (existingCustomer) {
+      throw new ConflictException('The customer already exists');
+    }
+    return this.prisma.customer.create({
+      data: {
+        fullName: data.fullName,
+        phone: data.phone,
+        address: data.address,
+        userId: Number(data.userId),
+      },
+    });
+  }
+
+  async update(customerId: number, data: UpdateCustomerDto) {
+    const existingCustomer = await this.prisma.customer.findUnique({
+      where: { customerId },
+    });
+    if (!existingCustomer) {
+      throw new NotFoundException('The customer does not exist');
+    }
+    return this.prisma.customer.update({
+      where: { customerId },
+      data,
+    });
+  }
+
+  async remove(customerId: number) {
+    const existingCustomer = await this.prisma.customer.findUnique({
+      where: { customerId },
+    });
+    if (!existingCustomer) {
+      throw new NotFoundException('The customer does not exist');
+    }
+    return this.prisma.customer.delete({
+      where: { customerId },
+    });
+  }
 }
