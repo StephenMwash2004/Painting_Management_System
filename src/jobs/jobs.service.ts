@@ -47,30 +47,39 @@ export class JobsService {
         });
     }
 
-    // Get all jobs
-    async findAll() {
-        return this.prisma.paintingJob.findMany({
-        include: {
-            customer: true,
-            quotations: true,
-            payments: true,
-            jobMaterials: {
-            include: {
-                material: true,
-            },
-            },
-            jobAssignments: {
-            include: {
-                painter: true,
-            },
-            },
-        },
+    
+        // Get all jobs
+        async findAll(user?: { userId?: number; id?: number; sub?: number; role?: string }) {
+            const userId = user?.userId ?? user?.id ?? user?.sub;
 
-        orderBy: {
-            createdAt: 'desc',
-        },
-        });
-    }
+            return this.prisma.paintingJob.findMany({
+                where: user?.role === 'CUSTOMER'
+                    ? {
+                        customer: {
+                            userId,
+                        },
+                    }
+                    : undefined,
+                include: {
+                    customer: true,
+                    quotations: true,
+                    payments: true,
+                    jobMaterials: {
+                        include: {
+                            material: true,
+                        },
+                    },
+                    jobAssignments: {
+                        include: {
+                            painter: true,
+                        },
+                    },
+                },
+                orderBy: {
+                    createdAt: 'desc',
+                },
+            });
+        }
 
     // Get one job
     async findOne(id: number) {
